@@ -80,7 +80,7 @@ def env(name, default=None, required=False):
 
 
 def parse_shapes(raw):
-    """'2:12,1:6' -> [(2.0, 12.0), (1.0, 6.0)]"""
+    """'1:6' -> [(1.0, 6.0)]"""
     shapes = []
     try:
         for part in raw.split(","):
