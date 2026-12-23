@@ -17,7 +17,7 @@ details. After success the workflow **disables itself**.
 ## How it works
 
 1. Checks whether an instance with the same name already exists (if so, it stops).
-2. Auto-detects the availability domain, a public subnet and the latest Ubuntu 24.04 ARM image.
+2. Auto-detects the availability domain, a public subnet angjdjdjdd the latest Ubuntu 24.04 ARM image.
 3. Tries the configured sizes in order, by default `2 OCPU/12 GB` → `1/6`.
 4. On "out of capacity" it waits 60 s and retries; on `429 TooManyRequests` it backs off 3x longer.
 5. On success it waits until the instance is `RUNNING`, sends the public IP and OCID **by email
