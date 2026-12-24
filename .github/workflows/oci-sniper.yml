@@ -7,8 +7,8 @@ name: OCI A1 Sniper
 
 on:
   schedule:
-    # Run every 10 minutes. Offset away from :00 to reduce GitHub schedule congestion.
-    - cron: "2,12,22,32,42,52 * * * *"
+    # Run every 5 minutes. Offset away from :00 to reduce GitHub schedule congestion.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   snipe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,8 +58,8 @@ jobs:
           SHAPE_CONFIGS: ${{ vars.SHAPE_CONFIGS || '1:6' }}
           BOOT_VOLUME_GB: ${{ vars.BOOT_VOLUME_GB }}
           DISPLAY_NAME: ${{ vars.DISPLAY_NAME }}
-          RUN_MINUTES: ${{ vars.RUN_MINUTES || '8' }}
-          RETRY_INTERVAL_SECONDS: ${{ vars.RETRY_INTERVAL_SECONDS || '60' }}
+          RUN_MINUTES: ${{ vars.RUN_MINUTES || '4' }}
+          RETRY_INTERVAL_SECONDS: ${{ vars.RETRY_INTERVAL_SECONDS || '45' }}
         run: python oracle_sniper.py
 
       - name: Disable this workflow (instance obtained)
