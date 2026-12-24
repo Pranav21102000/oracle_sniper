@@ -7,9 +7,13 @@ name: OCI A1 Sniper
 
 on:
   schedule:
-    # Run every 5 minutes. Offset away from :00 to reduce GitHub schedule congestion.
-    - cron: "*/5 * * * *"
+    # Run every 5 minutes, offset from the hour to avoid peak-minute congestion.
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/oci-sniper.yml"
 
 permissions:
   contents: read
