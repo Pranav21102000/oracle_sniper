@@ -61,7 +61,7 @@ jobs:
           DISPLAY_NAME: ${{ vars.DISPLAY_NAME }}
           # Fixed here deliberately: do not let an old repository variable override this.
           RUN_MINUTES: '350'
-          RETRY_INTERVAL_SECONDS: '60'
+          RETRY_INTERVAL_SECONDS: '71'
         run: python oracle_sniper.py
 
       - name: Disable this workflow (instance obtained)
