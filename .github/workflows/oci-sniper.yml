@@ -7,7 +7,7 @@ name: OCI A1 Sniper
 
 on:
   schedule:
-    # Run every 5 minutes, offset from the hour to avoid peak-minute congestion.
+    # Keep a pending run ready while the current long-running attempt is active.
     - cron: "3-58/5 * * * *"
   workflow_dispatch:
 
@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   snipe:
+    # GitHub-hosted jobs have a maximum execution window of 6 hours.
+    timeout-minutes: 360
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,8 +59,9 @@ jobs:
           SHAPE_CONFIGS: ${{ vars.SHAPE_CONFIGS || '1:6' }}
           BOOT_VOLUME_GB: ${{ vars.BOOT_VOLUME_GB }}
           DISPLAY_NAME: ${{ vars.DISPLAY_NAME }}
-          RUN_MINUTES: ${{ vars.RUN_MINUTES || '4' }}
-          RETRY_INTERVAL_SECONDS: ${{ vars.RETRY_INTERVAL_SECONDS || '45' }}
+          # Fixed here deliberately: do not let an old repository variable override this.
+          RUN_MINUTES: '350'
+          RETRY_INTERVAL_SECONDS: '60'
         run: python oracle_sniper.py
 
       - name: Disable this workflow (instance obtained)
