@@ -188,14 +188,16 @@ def find_existing_instance(compute):
     return None
 
 
-def pick_availability_domain(identity):
-    if AVAILABILITY_DOMAIN:
-        return AVAILABILITY_DOMAIN
+def pick_availability_domains(identity):
+    """Return every AD in this region so capacity attempts can rotate across them."""
     ads = identity.list_availability_domains(compartment_id=TENANCY).data
     if not ads:
         fail("No availability domains found - check region / credentials.")
-    mask(ads[0].name)
-    return ads[0].name
+    names = [ad.name for ad in ads]
+    for name in names:
+        mask(name)
+    log(f"Availability domains discovered in {OCI_CONFIG['region']}: {len(names)}")
+    return names
 
 
 def pick_subnet(network):
@@ -282,7 +284,7 @@ def run():
         set_github_output("done", "true")
         return
 
-    ad = pick_availability_domain(identity)
+    availability_domains = pick_availability_domains(identity)
     subnet_id = pick_subnet(network)
     image_id = pick_image(compute)
     sizes = ", ".join(f"{o:g} OCPU/{m:g} GB" for o, m in SHAPE_CONFIGS) if IS_FLEX else "fixed size"
@@ -294,6 +296,9 @@ def run():
         attempt += 1
         wait = RETRY_INTERVAL
         limit_hits = 0
+        # Rotate domains between attempts instead of pinning every request to AD-1.
+        ad = availability_domains[(attempt - 1) % len(availability_domains)]
+        log(f"Attempt #{attempt}: using availability domain {ad}")
 
         for ocpus, mem in SHAPE_CONFIGS:
             size = f"{ocpus:g} OCPU/{mem:g} GB" if IS_FLEX else "fixed size"
@@ -328,7 +333,7 @@ def run():
                 inst = compute.launch_instance(details, retry_strategy=NO_RETRY).data
             except oci.exceptions.ServiceError as err:
                 if is_capacity_error(err):
-                    log(f"#{attempt} {size}: out of capacity")
+                    log(f"#{attempt} {size} in {ad}: out of capacity")
                     time.sleep(3)
                     continue
                 if err.status == 429:
@@ -337,7 +342,7 @@ def run():
                     break
                 if err.code == "LimitExceeded" or "limit" in (err.message or "").lower():
                     # Quota partly used elsewhere? A smaller size may still fit.
-                    log(f"#{attempt} {size}: service limit exceeded")
+                    log(f"#{attempt} {size} in {ad}: service limit exceeded ({describe_error(err)})")
                     limit_hits += 1
                     if limit_hits == len(SHAPE_CONFIGS):
                         send_email(
