@@ -345,7 +345,9 @@ def run():
                             f"Every size was refused with a limit error:\n{err.message}\n\n"
                             "You probably already use your free A1 quota on another instance.",
                         )
-                        set_github_output("done", "true")
+                        # A service-limit rejection is NOT a successful allocation.
+                        # Keep the scheduled workflow enabled so it can retry later.
+                        log("Configured sizes are currently blocked by OCI limits; workflow remains enabled.")
                         return
                     continue
                 raise
