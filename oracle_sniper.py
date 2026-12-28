@@ -297,14 +297,25 @@ def run():
 
         for ocpus, mem in SHAPE_CONFIGS:
             size = f"{ocpus:g} OCPU/{mem:g} GB" if IS_FLEX else "fixed size"
+            request_shape_config = (
+                oci.core.models.LaunchInstanceShapeConfigDetails(
+                    ocpus=ocpus, memory_in_gbs=mem
+                ) if IS_FLEX else None
+            )
+            if IS_FLEX:
+                # Log and validate the exact values that will be serialized into the OCI request.
+                if request_shape_config.ocpus != ocpus or request_shape_config.memory_in_gbs != mem:
+                    fail("Internal error: OCI shape configuration does not match selected size.")
+                log(
+                    f"Submitting launch request: {SHAPE} | "
+                    f"{request_shape_config.ocpus:g} OCPU/{request_shape_config.memory_in_gbs:g} GB"
+                )
             details = oci.core.models.LaunchInstanceDetails(
                 compartment_id=COMPARTMENT,
                 availability_domain=ad,
                 display_name=DISPLAY_NAME,
                 shape=SHAPE,
-                shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
-                    ocpus=ocpus, memory_in_gbs=mem
-                ) if IS_FLEX else None,
+                shape_config=request_shape_config,
                 source_details=oci.core.models.InstanceSourceViaImageDetails(
                     image_id=image_id, boot_volume_size_in_gbs=BOOT_VOLUME_GB
                 ),
