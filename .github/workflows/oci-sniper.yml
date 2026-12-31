@@ -60,5 +60,5 @@ jobs:
           DISPLAY_NAME: ${{ vars.DISPLAY_NAME }}
           # Fixed here deliberately: do not let an old repository variable override this.
           RUN_MINUTES: '350'
-          RETRY_INTERVAL_SECONDS: '75'
+          RETRY_INTERVAL_SECONDS: '81'
         run: python oracle_sniper.py
